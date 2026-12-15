@@ -1,0 +1,56 @@
+{
+  "name": "@fluidagentui/sdk",
+  "version": "1.0.0-rc.4",
+  "description": "A small JavaScript runtime for conditional forms, editable reviews and explicit approval in your own UI.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Basemabdelmalek119/fluidagentui.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Basemabdelmalek119/fluidagentui/issues"
+  },
+  "homepage": "https://github.com/Basemabdelmalek119/fluidagentui#readme",
+  "keywords": [
+    "interaction",
+    "forms",
+    "workflow",
+    "agent-ui",
+    "design-system"
+  ],
+  "exports": {
+    ".": "./src/index.js",
+    "./mobile": "./src/mobile.js"
+  },
+  "files": [
+    "src/index.js",
+    "src/journey.js",
+    "src/contract-mock.js",
+    "src/registry.js",
+    "src/bounded-format.js",
+    "README.md",
+    "LICENSE",
+    "NOTICE.md",
+    "src/mobile.js",
+    "src/rows.js",
+    "src/constraints.js",
+    "src/calendar.js"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "tag": "next",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "dev": "vite --host 127.0.0.1 --port 4876 --strictPort",
+    "build": "vite build",
+    "demo:ios": "node mobile/prepare.mjs"
+  },
+  "devDependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "vite": "8.4.3"
+  }
+}

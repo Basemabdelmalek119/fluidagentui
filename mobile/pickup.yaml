@@ -1,0 +1,53 @@
+appId: host.exp.Exponent
+---
+- stopApp: host.exp.Exponent
+- openLink: exp://127.0.0.1:4897
+- extendedWaitUntil:
+    visible: "Arrange pickup"
+    timeout: 30000
+- tapOn:
+    text: "Arrange pickup"
+    retryTapIfNoChange: false
+- assertVisible: "Continue"
+- tapOn: "Continue"
+- assertVisible: "Collector is required."
+- tapOn: "Someone else"
+- tapOn:
+    text: "Collector name"
+- inputText: "Alex"
+- assertVisible: "Alex"
+- assertVisible: "Continue"
+- takeScreenshot: native-draft
+- tapOn: "Continue"
+- assertVisible: "Review pickup"
+- assertVisible: "Alex"
+- assertVisible:
+    text: "Confirm"
+    enabled: false
+- tapOn: "I confirm the pickup details."
+- assertVisible:
+    text: "Confirm"
+    enabled: true
+- pressKey: Home
+- launchApp:
+    appId: host.exp.Exponent
+    stopApp: false
+- assertVisible: "Alex"
+- assertVisible:
+    text: "Confirm"
+    enabled: false
+- takeScreenshot: native-resumed
+- tapOn: "Edit details"
+- assertVisible: "Alex"
+- tapOn: "I will"
+- assertNotVisible: "Alex"
+- tapOn: "Continue"
+- assertVisible: "Review pickup"
+- assertNotVisible: "Alex"
+- tapOn: "I confirm the pickup details."
+- takeScreenshot: native-review
+- tapOn: "Confirm"
+- assertVisible: "LIB-DEMO-007"
+- takeScreenshot: native-receipt
+- tapOn: "Done"
+- assertVisible: "Arrange pickup"

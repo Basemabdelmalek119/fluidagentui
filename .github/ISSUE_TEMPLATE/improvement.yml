@@ -1,0 +1,15 @@
+name: Suggest an improvement
+description: Propose an adapter, sample, fix or accessibility improvement
+body:
+  - type: textarea
+    id: task
+    attributes:
+      label: What task is difficult and for whom?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed interface and a test using fictional data
+    validations:
+      required: true

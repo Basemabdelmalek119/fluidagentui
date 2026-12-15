@@ -1,0 +1,66 @@
+name: Reviewed npm release
+on:
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: Full reviewed main commit SHA
+        required: true
+        type: string
+      digest:
+        description: Reviewed tarball SHA-256
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.repository == 'Basemabdelmalek119/fluidagentui' && github.ref == 'refs/heads/main' && inputs.revision == github.sha && vars.NPM_RELEASE_ENABLED == 'true' && vars.MOBILE_REVIEW_SHA == github.sha
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.21.0
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      - run: npm audit --audit-level=high
+      - run: npm test
+      - run: npm run build
+      - name: Match the reviewed package
+        env:
+          EXPECTED: ${{ inputs.digest }}
+        run: |
+          set -eu
+          [[ "$EXPECTED" =~ ^[0-9a-f]{64}$ ]]
+          npm pack --ignore-scripts
+          test "$(sha256sum ./*.tgz | cut -d' ' -f1)" = "$EXPECTED"
+  publish:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: npm-release
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.21.0
+          package-manager-cache: false
+      - name: Repack the reviewed commit and enforce independent approval
+        env:
+          REQUESTED: ${{ inputs.digest }}
+          APPROVED: ${{ vars.APPROVED_NPM_SHA256 }}
+        run: |
+          set -eu
+          [[ "$REQUESTED" =~ ^[0-9a-f]{64}$ ]]
+          test "$REQUESTED" = "$APPROVED"
+          npm pack --ignore-scripts
+          test "$(sha256sum ./*.tgz | cut -d' ' -f1)" = "$APPROVED"
+          npm publish ./*.tgz --ignore-scripts --access public --tag next --provenance

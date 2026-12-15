@@ -1,0 +1,23 @@
+name: Report an interaction problem
+description: Reproduce a problem with fictional data
+title: "[Bug] "
+body:
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps, versions and smallest synthetic example
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and observed behavior
+    validations:
+      required: true
+  - type: checkboxes
+    id: data
+    attributes:
+      label: Privacy
+      options:
+        - label: I used only synthetic data and removed credentials.
+          required: true
