@@ -20,6 +20,17 @@ NODE_OPTIONS=--dns-result-order=ipv4first npx expo start --localhost --port 4897
 
 Install Expo Go on a booted iOS simulator. From another terminal in the app directory run `maestro test pickup.yaml`. The test stops Expo Go, opens the local project and waits for the foreground layout. It taps the entry once with retries disabled. To build a platform bundle, run `npx expo export --platform android` or `npx expo export --platform ios`. Test native interaction separately on each supported device. A bundle alone only verifies packaging.
 
+### Run on Android
+
+Start an Android emulator with Expo Go for the SDK version in the sample. Use the same running project and port as above. With one emulator connected, run these commands from a second terminal.
+
+```sh
+adb reverse tcp:4897 tcp:4897
+adb shell am start -W -a android.intent.action.VIEW -d exp://127.0.0.1:4897 -p host.exp.exponent
+```
+
+Turn on the on-screen keyboard. Tap **Arrange pickup** once. Continue without an answer to check the validation message. Choose **Someone else**, enter a name and tap **Continue** with the keyboard open. The review should show the unchanged name. Check the acknowledgement, leave the app and return. The draft should remain and **Confirm** should be disabled until you acknowledge again. Edit the details, choose **I will** and verify the old name disappears. Confirm the mock request and check the receipt.
+
 ## Embed into your app
 
 Install the archive with npm. Use the public SDK entry points from an existing React Native screen. Supply a trusted, fixed service and API contract, your server transport and optionally a handler that returns a review token. Create a session once per task, outside repeated renders.
@@ -35,7 +46,7 @@ export function Task({service, contract, submit, prepareReview, close}) {
 }
 ```
 
-Copy both JourneyScreen.js and TaskFrame.js into the host or bind your own controls. The example expects a SafeAreaProvider and an inset-aware parent. Replace its demo receipt with the correct status and reference from your backend. On Android use a resizing window for keyboard insets. Only mount this example screen while its route is focused. For persistent routes, subscribe to both navigation focus and AppState, call setActive only when both are active and attach hardware back handling only on the focused route. Discard the session on account, permission, service or contract changes. Keep the session above the route to retain an unfinished draft across remounts. Do not persist secrets or reuse a review token after an identity change.
+Copy both JourneyScreen.js and TaskFrame.js into the host or bind your own controls. The example expects a SafeAreaProvider and an inset-aware parent. Replace its demo receipt with the correct status and reference from your backend. On Android, TaskFrame checks the space the keyboard still covers after the host has resized. Avoid wrapping it in a second keyboard spacer. Only mount this example screen while its route is focused. For persistent routes, subscribe to both navigation focus and AppState, call setActive only when both are active and attach hardware back handling only on the focused route. Discard the session on account, permission, service or contract changes. Keep the session above the route to retain an unfinished draft across remounts. Do not persist secrets or reuse a review token after an identity change.
 
 ## Session behavior
 
